@@ -1,0 +1,202 @@
+{
+  "store": {
+    "name": "Urban Threads Co.",
+    "domain": "urbanthreads.myshopify.com",
+    "description": "Modern sustainable fashion for urban professionals",
+    "policies": {
+      "refund_policy": "We accept returns within 30 days of purchase. Items must be unworn with tags attached. Refunds are processed within 5-7 business days to original payment method. Sale items are final sale.",
+      "shipping_policy": "",
+      "privacy_policy": "We collect your email and shipping address to process orders. We do not sell your data to third parties.",
+      "terms_of_service": ""
+    },
+    "faq": [
+      {
+        "question": "What sizes do you carry?",
+        "answer": "We carry sizes XS through XXL. Check individual product pages for size charts."
+      },
+      {
+        "question": "Do you ship internationally?",
+        "answer": "Yes! We ship to over 40 countries."
+      }
+    ],
+    "trust_signals": {
+      "reviews_enabled": true,
+      "total_reviews": 127,
+      "average_rating": 4.3,
+      "ssl_certificate": true,
+      "social_proof": {
+        "instagram": "https://instagram.com/urbanthreads",
+        "facebook": ""
+      }
+    }
+  },
+  "products": [
+    {
+      "id": "prod_001",
+      "title": "Merino Wool Crew Neck Sweater",
+      "description": "Crafted from 100% Australian merino wool, this crew neck sweater offers exceptional warmth without bulk. Features ribbed cuffs and hem, a relaxed fit through the body, and a reinforced shoulder seam. The 18.5 micron wool is naturally moisture-wicking, odor-resistant, and temperature-regulating. Perfect for layering in transitional weather or wearing alone on cool evenings.",
+      "product_type": "Sweaters",
+      "vendor": "Urban Threads Co.",
+      "tags": ["merino", "wool", "sweater", "sustainable", "winter", "layering"],
+      "variants": [
+        {"title": "Heather Gray / S", "price": "89.00", "inventory_quantity": 15, "sku": "MWC-HG-S"},
+        {"title": "Heather Gray / M", "price": "89.00", "inventory_quantity": 23, "sku": "MWC-HG-M"},
+        {"title": "Heather Gray / L", "price": "89.00", "inventory_quantity": 18, "sku": "MWC-HG-L"},
+        {"title": "Navy / S", "price": "89.00", "inventory_quantity": 12, "sku": "MWC-NV-S"},
+        {"title": "Navy / M", "price": "89.00", "inventory_quantity": 0, "sku": "MWC-NV-M"},
+        {"title": "Navy / L", "price": "89.00", "inventory_quantity": 8, "sku": "MWC-NV-L"}
+      ],
+      "images": [
+        {"src": "merino-crew-front.jpg", "alt": "Merino wool crew neck sweater front view in heather gray"},
+        {"src": "merino-crew-detail.jpg", "alt": "Close-up of merino wool texture and ribbed cuffs"},
+        {"src": "merino-crew-styled.jpg", "alt": "Model wearing merino crew neck with dark jeans"}
+      ],
+      "seo": {
+        "title": "Merino Wool Crew Neck Sweater | Urban Threads Co.",
+        "description": "100% Australian merino wool crew neck. Naturally moisture-wicking and temperature-regulating. Available in Heather Gray and Navy.",
+        "url_handle": "merino-wool-crew-neck-sweater"
+      },
+      "metafields": {
+        "material": "100% Australian Merino Wool (18.5 micron)",
+        "care_instructions": "Hand wash cold. Lay flat to dry. Do not bleach or tumble dry.",
+        "weight": "280g",
+        "country_of_origin": "Portugal"
+      },
+      "reviews_count": 34,
+      "average_rating": 4.6
+    },
+    {
+      "id": "prod_002",
+      "title": "Organic Cotton T-Shirt",
+      "description": "A basic tee. Soft cotton. Comes in multiple colors.",
+      "product_type": "T-Shirts",
+      "vendor": "Urban Threads Co.",
+      "tags": ["cotton", "basic"],
+      "variants": [
+        {"title": "White / M", "price": "35.00", "inventory_quantity": 50, "sku": "OCT-WH-M"},
+        {"title": "Black / M", "price": "35.00", "inventory_quantity": 45, "sku": "OCT-BK-M"}
+      ],
+      "images": [
+        {"src": "cotton-tee.jpg", "alt": ""}
+      ],
+      "seo": {
+        "title": "",
+        "description": "",
+        "url_handle": "organic-cotton-t-shirt"
+      },
+      "metafields": {},
+      "reviews_count": 8,
+      "average_rating": 4.0
+    },
+    {
+      "id": "prod_003",
+      "title": "Jacket",
+      "description": "",
+      "product_type": "",
+      "vendor": "Urban Threads Co.",
+      "tags": [],
+      "variants": [
+        {"title": "Default", "price": "159.00", "inventory_quantity": 7, "sku": ""}
+      ],
+      "images": [],
+      "seo": {
+        "title": "",
+        "description": "",
+        "url_handle": "jacket"
+      },
+      "metafields": {},
+      "reviews_count": 0,
+      "average_rating": null
+    },
+    {
+      "id": "prod_004",
+      "title": "Recycled Denim Slim Fit Jeans",
+      "description": "Made from 80% recycled cotton denim with 18% conventional cotton and 2% elastane for stretch. Mid-rise slim fit with a slight taper through the leg. Features copper-tone hardware, reinforced back pockets, and a button fly. The recycled denim uses 60% less water in production compared to conventional denim manufacturing.",
+      "product_type": "Jeans",
+      "vendor": "Urban Threads Co.",
+      "tags": ["denim", "jeans", "recycled", "sustainable", "slim-fit"],
+      "variants": [
+        {"title": "Indigo / 30", "price": "110.00", "inventory_quantity": 20, "sku": "RDJ-IND-30"},
+        {"title": "Indigo / 32", "price": "110.00", "inventory_quantity": 25, "sku": "RDJ-IND-32"},
+        {"title": "Indigo / 34", "price": "110.00", "inventory_quantity": 15, "sku": "RDJ-IND-34"},
+        {"title": "Washed Black / 30", "price": "110.00", "inventory_quantity": 10, "sku": "RDJ-WB-30"},
+        {"title": "Washed Black / 32", "price": "110.00", "inventory_quantity": 18, "sku": "RDJ-WB-32"}
+      ],
+      "images": [
+        {"src": "recycled-denim-front.jpg", "alt": "Recycled denim slim fit jeans front view"},
+        {"src": "recycled-denim-back.jpg", "alt": "Recycled denim jeans back pocket detail"}
+      ],
+      "seo": {
+        "title": "Recycled Denim Slim Fit Jeans | Urban Threads Co.",
+        "description": "Sustainable slim fit jeans made from 80% recycled cotton denim. Mid-rise with slight taper.",
+        "url_handle": "recycled-denim-slim-fit-jeans"
+      },
+      "metafields": {
+        "material": "80% Recycled Cotton, 18% Cotton, 2% Elastane",
+        "care_instructions": "Machine wash cold inside out. Tumble dry low.",
+        "sustainability_note": "60% less water used in production vs conventional denim"
+      },
+      "reviews_count": 22,
+      "average_rating": 4.4
+    },
+    {
+      "id": "prod_005",
+      "title": "Linen Blend Summer Shirt",
+      "description": "Lightweight linen blend shirt perfect for warm weather. Features a relaxed fit, mother-of-pearl buttons, and a classic camp collar. The linen-cotton blend (55% linen, 45% cotton) gives you the breathability of linen with less wrinkling.",
+      "product_type": "Shirts",
+      "vendor": "Urban Threads Co.",
+      "tags": ["linen", "summer", "casual", "camp-collar"],
+      "variants": [
+        {"title": "Sand / S", "price": "75.00", "inventory_quantity": 0, "sku": "LBS-SD-S"},
+        {"title": "Sand / M", "price": "75.00", "inventory_quantity": 0, "sku": "LBS-SD-M"},
+        {"title": "Sand / L", "price": "75.00", "inventory_quantity": 0, "sku": "LBS-SD-L"},
+        {"title": "Sage / S", "price": "75.00", "inventory_quantity": 0, "sku": "LBS-SG-S"},
+        {"title": "Sage / M", "price": "75.00", "inventory_quantity": 3, "sku": "LBS-SG-M"}
+      ],
+      "images": [
+        {"src": "linen-shirt-front.jpg", "alt": "Linen blend camp collar shirt in sand color"},
+        {"src": "linen-shirt-detail.jpg", "alt": "Mother-of-pearl button detail on linen shirt"}
+      ],
+      "seo": {
+        "title": "Linen Blend Summer Shirt | Urban Threads",
+        "description": "",
+        "url_handle": "linen-blend-summer-shirt"
+      },
+      "metafields": {
+        "material": "55% Linen, 45% Cotton",
+        "care_instructions": "Machine wash cold. Hang dry recommended."
+      },
+      "reviews_count": 15,
+      "average_rating": 4.2
+    },
+    {
+      "id": "prod_006",
+      "title": "Premium Leather Belt",
+      "description": "Full-grain Italian leather belt. Hand-stitched with waxed thread. Brushed nickel buckle. Will develop beautiful patina over time. Available in Cognac and Dark Brown. Width: 1.25 inches.",
+      "product_type": "Accessories",
+      "vendor": "Urban Threads Co.",
+      "tags": ["leather", "belt", "accessories", "italian-leather"],
+      "variants": [
+        {"title": "Cognac / 32", "price": "65.00", "inventory_quantity": 30, "sku": "PLB-CG-32"},
+        {"title": "Cognac / 34", "price": "65.00", "inventory_quantity": 25, "sku": "PLB-CG-34"},
+        {"title": "Cognac / 36", "price": "65.00", "inventory_quantity": 20, "sku": "PLB-CG-36"},
+        {"title": "Dark Brown / 32", "price": "65.00", "inventory_quantity": 22, "sku": "PLB-DB-32"},
+        {"title": "Dark Brown / 34", "price": "65.00", "inventory_quantity": 18, "sku": "PLB-DB-34"}
+      ],
+      "images": [
+        {"src": "leather-belt.jpg", "alt": "Full-grain Italian leather belt in cognac"}
+      ],
+      "seo": {
+        "title": "Premium Leather Belt | Urban Threads Co.",
+        "description": "Full-grain Italian leather belt, hand-stitched with waxed thread. Develops beautiful patina.",
+        "url_handle": "premium-leather-belt"
+      },
+      "metafields": {
+        "material": "Full-grain Italian leather",
+        "care_instructions": "Condition with leather cream every 3-6 months."
+      },
+      "reviews_count": 41,
+      "average_rating": 4.8
+    }
+  ]
+}

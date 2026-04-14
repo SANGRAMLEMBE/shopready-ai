@@ -29,7 +29,7 @@ from shopify_connector import ShopifyConnector
 from analyzers.completeness import analyze_product_completeness
 from analyzers.perception_simulator import simulate_product_perception
 
-app = Flask(__name__, static_folder="../frontend/build", static_url_path="")
+app = Flask(__name__, static_folder="../frontend", static_url_path="/static")
 
 
 # ── CORS Middleware (manual since flask-cors unavailable) ────────────
@@ -340,12 +340,15 @@ def list_products():
 @app.route("/")
 def serve_frontend():
     """Serve the React dashboard."""
-    if os.path.exists(os.path.join(app.static_folder or "", "index.html")):
-        return send_from_directory(app.static_folder, "index.html")
+    frontend_dir = os.path.join(os.path.dirname(__file__), "..", "frontend")
+    index_path = os.path.join(frontend_dir, "index.html")
+    if os.path.exists(index_path):
+        return send_from_directory(os.path.abspath(frontend_dir), "index.html")
     return jsonify({
         "service": "ShopReady AI",
         "version": "1.0.0",
         "status": "running",
+        "dashboard": "Frontend not found. Place index.html in ../frontend/",
         "api_docs": {
             "GET /api/health": "Health check",
             "POST /api/analyze": "Run full analysis",

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopReady AI — AI Representation Optimizer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg:#0a0f1a; --surface:#111827; --surface2:#1a2235;
+  --border:#243049; --text:#e8ecf4; --muted:#8899b3; --dim:#5a6b85;
+  --accent:#4f8eff; --accent-glow:rgba(79,142,255,0.12);
+  --crit:#ff4d6a; --crit-bg:rgba(255,77,106,0.08);
+  --high:#ff9f43; --high-bg:rgba(255,159,67,0.08);
+  --med:#ffd93d; --med-bg:rgba(255,217,61,0.08);
+  --low:#6bcb77; --low-bg:rgba(107,203,119,0.08);
+  --success:#4ade80; --warn:#fbbf24;
+}
+body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:16px; }
+.btn { padding:10px 20px; border:none; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary:disabled { background:var(--border); cursor:not-allowed; }
+.btn-outline { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+.badge { padding:2px 7px; border-radius:4px; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; display:inline-block; }
+.badge-critical { background:var(--crit-bg); color:var(--crit); border:1px solid rgba(255,77,106,0.25); }
+.badge-high { background:var(--high-bg); color:var(--high); border:1px solid rgba(255,159,67,0.25); }
+.badge-medium { background:var(--med-bg); color:var(--med); border:1px solid rgba(255,217,61,0.25); }
+.badge-low { background:var(--low-bg); color:var(--low); border:1px solid rgba(107,203,119,0.25); }
+input[type=text], input[type=password] {
+  width:100%; padding:10px 12px; background:var(--surface2); border:1px solid var(--border);
+  border-radius:6px; color:var(--text); font-size:13px; outline:none; font-family:inherit; margin-bottom:10px;
+}
+input:focus { border-color:var(--accent); }
+.tabs { display:flex; border-bottom:1px solid var(--border); padding:0 20px; overflow-x:auto; }
+.tab { padding:11px 14px; font-size:12px; font-weight:500; cursor:pointer; background:none; border:none;
+  color:var(--muted); border-bottom:2px solid transparent; text-transform:capitalize; font-family:inherit; white-space:nowrap; }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+.mono { font-family:'JetBrains Mono',monospace; }
+.content { padding:20px; }
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+.stat-val { font-size:22px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+.stat-label { font-size:11px; color:var(--muted); margin-top:2px; }
+.bar-track { height:5px; background:var(--border); border-radius:3px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:3px; transition:width 0.8s cubic-bezier(0.4,0,0.2,1); }
+.product-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+.product-row:last-child { border-bottom:none; }
+.divider { display:flex; align-items:center; gap:12px; margin:20px 0; }
+.divider-line { flex:1; height:1px; background:var(--border); }
+@keyframes spin { to { transform:rotate(360deg); } }
+.spinner { width:40px; height:40px; border:3px solid var(--border); border-top:3px solid var(--accent);
+  border-radius:50%; animation:spin 0.8s linear infinite; }
+.hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- ═══════ LANDING SCREEN ═══════ -->
+<div id="landing" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+    <div style="width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)"></div>
+    <span style="font-size:26px;font-weight:700;letter-spacing:-0.5px">ShopReady AI</span>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:32px;text-align:center;max-width:400px">
+    See how AI shopping agents perceive your Shopify store — and what to fix for better representation.
+  </p>
+  <div class="card" style="width:100%;max-width:420px">
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px">Connect your Shopify store</div>
+    <input type="text" id="shop-url" placeholder="store.myshopify.com">
+    <input type="password" id="shop-token" placeholder="Admin API access token (shpat_...)">
+    <button class="btn btn-primary" style="width:100%" id="btn-live" disabled onclick="runAnalysis(false)">Scan my store</button>
+  </div>
+  <div class="divider" style="width:100%;max-width:420px">
+    <div class="divider-line"></div><span style="color:var(--dim);font-size:12px">or</span><div class="divider-line"></div>
+  </div>
+  <button class="btn btn-outline" onclick="runAnalysis(true)">Try with demo store</button>
+  <p style="color:var(--dim);font-size:11px;margin-top:24px;text-align:center;max-width:360px">
+    Demo uses synthetic data from "Urban Threads Co." — a fashion store with deliberately varied product quality.
+  </p>
+</div>
+
+<!-- ═══════ LOADING SCREEN ═══════ -->
+<div id="loading" class="hidden" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:20px">
+  <div class="spinner"></div>
+  <span id="loading-msg" style="color:var(--muted);font-size:14px">Connecting to store...</span>
+</div>
+
+<!-- ═══════ ERROR SCREEN ═══════ -->
+<div id="error-screen" class="hidden" style="padding:24px">
+  <div class="card" style="border-color:rgba(255,77,106,0.3)">
+    <div style="color:var(--crit);font-size:15px;font-weight:600;margin-bottom:6px">Analysis failed</div>
+    <div id="error-msg" style="color:var(--muted);font-size:13px;margin-bottom:12px"></div>
+    <button class="btn btn-primary" onclick="showScreen('landing')">Try again</button>
+  </div>
+</div>
+
+<!-- ═══════ DASHBOARD ═══════ -->
+<div id="dashboard" class="hidden">
+  <!-- Header -->
+  <div style="padding:20px 20px 16px;border-bottom:1px solid var(--border)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)"></div>
+        <span style="font-size:18px;font-weight:700;letter-spacing:-0.3px">ShopReady AI</span>
+      </div>
+      <button class="btn" style="padding:5px 12px;background:transparent;color:var(--muted);border:1px solid var(--border);font-size:12px" onclick="showScreen('landing')">New scan</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+      <span id="header-store" style="color:var(--muted);font-size:12px"></span>
+      <span id="header-badge" class="badge" style="font-size:10px"></span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview',this)">Overview</button>
+    <button class="tab" onclick="switchTab('products',this)">Products</button>
+    <button class="tab" onclick="switchTab('perception',this)">Perception</button>
+    <button class="tab" onclick="switchTab('actions',this)">Actions</button>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="content">
+    <div id="tab-overview"></div>
+    <div id="tab-products" class="hidden"></div>
+    <div id="tab-perception" class="hidden"></div>
+    <div id="tab-actions" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin;
+let REPORT = null;
+
+// ── Input validation ────────
+document.getElementById('shop-url').addEventListener('input', checkInputs);
+document.getElementById('shop-token').addEventListener('input', checkInputs);
+function checkInputs() {
+  const url = document.getElementById('shop-url').value.trim();
+  const token = document.getElementById('shop-token').value.trim();
+  document.getElementById('btn-live').disabled = !(url && token);
+}
+
+// ── Screen management ────────
+function showScreen(name) {
+  ['landing','loading','error-screen','dashboard'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById(name).classList.remove('hidden');
+}
+
+// ── Loading messages ────────
+const LOADING_MSGS = ["Connecting to store...","Scanning products...","Analyzing descriptions...","Checking trust signals...","Simulating AI perception...","Ranking action items...","Generating report..."];
+let loadingIdx = 0, loadingTimer = null;
+function startLoading() {
+  loadingIdx = 0;
+  showScreen('loading');
+  document.getElementById('loading').style.display = 'flex';
+  loadingTimer = setInterval(() => {
+    loadingIdx = (loadingIdx + 1) % LOADING_MSGS.length;
+    document.getElementById('loading-msg').textContent = LOADING_MSGS[loadingIdx];
+  }, 1200);
+}
+function stopLoading() { clearInterval(loadingTimer); }
+
+// ── Run analysis ────────
+async function runAnalysis(useSynthetic) {
+  startLoading();
+  try {
+    let resp;
+    if (useSynthetic) {
+      resp = await fetch(API + '/api/analyze/synthetic');
+    } else {
+      const shopUrl = document.getElementById('shop-url').value.trim();
+      const token = document.getElementById('shop-token').value.trim();
+      resp = await fetch(API + '/api/analyze', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({shop_url: shopUrl, access_token: token})
+      });
+    }
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.message || 'Analysis failed');
+    stopLoading();
+    REPORT = data;
+    renderDashboard();
+    showScreen('dashboard');
+  } catch(e) {
+    stopLoading();
+    document.getElementById('error-msg').textContent = e.message;
+    showScreen('error-screen');
+  }
+}
+
+// ── Tab switching ────────
+function switchTab(name, btn) {
+  ['overview','products','perception','actions'].forEach(t => {
+    document.getElementById('tab-'+t).classList.add('hidden');
+  });
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.remove('hidden');
+  btn.classList.add('active');
+}
+
+// ── Helpers ────────
+function scoreColor(s) { return s >= 70 ? 'var(--success)' : s >= 45 ? 'var(--warn)' : 'var(--crit)'; }
+function badgeHTML(impact) { return `<span class="badge badge-${impact}">${impact}</span>`; }
+
+function gaugeHTML(score, size) {
+  const r = (size-16)/2, circ = 2*Math.PI*r;
+  const color = scoreColor(score);
+  const offset = circ - (score/100)*circ;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--border)" stroke-width="5"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+      stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"
+      transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset 1s ease"/>
+    <text x="${size/2}" y="${size/2-6}" text-anchor="middle" dominant-baseline="central"
+      fill="var(--text)" font-size="32" font-weight="600" font-family="'JetBrains Mono',monospace">${score.toFixed(1)}</text>
+    <text x="${size/2}" y="${size/2+18}" text-anchor="middle" fill="var(--muted)" font-size="11"
+      font-family="'DM Sans',sans-serif">out of 100</text>
+  </svg>`;
+}
+
+function barHTML(score, color, label, weight) {
+  return `<div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+      <span style="color:var(--text);font-size:13px;font-weight:500">${label}</span>
+      <span style="color:var(--muted);font-size:12px">${score.toFixed(1)} <span style="color:var(--dim);font-size:11px">(${(weight*100).toFixed(0)}%)</span></span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:${score}%;background:${color}"></div></div>
+  </div>`;
+}
+
+// ── Render dashboard ────────
+function renderDashboard() {
+  const d = REPORT;
+  const cs = d.component_scores || {};
+  const source = d.meta?.source || 'synthetic';
+
+  // Header
+  document.getElementById('header-store').textContent = d.store_name || 'Store';
+  const badge = document.getElementById('header-badge');
+  badge.textContent = source === 'synthetic' ? 'demo' : 'live';
+  badge.style.background = source === 'synthetic' ? 'var(--med-bg)' : 'var(--low-bg)';
+  badge.style.color = source === 'synthetic' ? 'var(--med)' : 'var(--success)';
+
+  // ── OVERVIEW ────────
+  const productResults = d.completeness_report?.product_results || [];
+  const actions = d.action_plan || [];
+  const avgScore = d.completeness_report?.average_product_score || 0;
+
+  document.getElementById('tab-overview').innerHTML = `
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;padding:24px">
+      ${gaugeHTML(d.ai_readiness_score, 160)}
+      <div style="margin-top:10px;text-align:center">
+        <div style="font-size:17px;font-weight:700;color:${scoreColor(d.ai_readiness_score)};margin-bottom:3px">${d.readiness_level}</div>
+        <div style="font-size:12px;color:var(--muted);max-width:340px">${d.readiness_description}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:14px">Score breakdown</div>
+      ${barHTML(cs.perception||0, scoreColor(cs.perception||0), 'AI perception quality', 0.30)}
+      ${barHTML(cs.completeness||0, scoreColor(cs.completeness||0), 'Data completeness', 0.30)}
+      ${barHTML(cs.trust||0, scoreColor(cs.trust||0), 'Trust signals', 0.25)}
+      ${barHTML(cs.structured||0, scoreColor(cs.structured||0), 'Structured data', 0.15)}
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-val" style="color:var(--accent)">${d.products_analyzed || productResults.length}</div><div class="stat-label">Products analyzed</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--crit)">${d.summary?.total_issues || actions.length}</div><div class="stat-label">Issues found</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--crit)">${d.summary?.critical_actions || 0}</div><div class="stat-label">Critical actions</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--warn)">${Math.round(avgScore)}%</div><div class="stat-label">Avg product score</div></div>
+    </div>
+    <div style="margin-top:16px" id="sim-panel"></div>
+  `;
+  renderSimPanel();
+
+  // ── PRODUCTS ────────
+  const sorted = [...productResults].sort((a,b) => a.completeness_score - b.completeness_score);
+  let productsHTML = `<div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:14px">Product completeness scores</div>`;
+  sorted.forEach((p, i) => {
+    const c = scoreColor(p.completeness_score);
+    productsHTML += `<div class="product-row">
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.product_title}</div></div>
+      <div style="width:100px"><div class="bar-track"><div class="bar-fill" style="width:${p.completeness_score}%;background:${c}"></div></div></div>
+      <span style="color:var(--muted);font-size:12px;width:38px;text-align:right">${p.completeness_score.toFixed(0)}%</span>
+      <span style="color:var(--dim);font-size:11px;width:55px;text-align:right">${(p.issues||[]).length} issues</span>
+    </div>`;
+  });
+  productsHTML += '</div>';
+
+  // Worst performer detail
+  const worst = sorted.find(p => p.completeness_score < 30);
+  if (worst) {
+    productsHTML += `<div class="card" style="border-color:rgba(255,77,106,0.2)">
+      <div style="font-size:13px;font-weight:600;color:var(--crit);margin-bottom:8px">Worst performer: "${worst.product_title}"</div>`;
+    (worst.issues||[]).slice(0,5).forEach(issue => {
+      productsHTML += `<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-size:12px">
+        ${badgeHTML(issue.impact)}
+        <div><div style="color:var(--muted)">${issue.issue}</div>
+        <div style="color:var(--accent);margin-top:2px">→ ${issue.fix}</div></div>
+      </div>`;
+    });
+    if ((worst.issues||[]).length > 5) productsHTML += `<div style="font-size:11px;color:var(--dim);margin-top:6px">+ ${worst.issues.length - 5} more issues</div>`;
+    productsHTML += '</div>';
+  }
+  document.getElementById('tab-products').innerHTML = productsHTML;
+
+  // ── PERCEPTION ────────
+  const perceptions = d.perception_report?.product_perceptions || [];
+  let percHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:4px">AI perception analysis</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">How AI shopping agents would represent your products — and what they'd miss</div>`;
+
+  perceptions.forEach(pp => {
+    const confColor = scoreColor(pp.confidence);
+    const perc = pp.perception || {};
+    const canDesc = (perc.can_describe||[]).map(d => d.statement).join(' · ') || 'Insufficient data to represent this product.';
+
+    percHTML += `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:14px;font-weight:600">${pp.product_title}</span>
+        <span style="color:${confColor};font-size:12px;font-weight:600">${pp.confidence}% confidence</span>
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="color:var(--accent);font-size:10px;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">What AI agents would say</div>
+        <div style="color:var(--text);font-size:12px;line-height:1.6;padding:8px 10px;background:var(--accent-glow);border-radius:6px;border-left:3px solid var(--accent)">${canDesc}</div>
+      </div>`;
+
+    if ((perc.cannot_describe||[]).length > 0) {
+      percHTML += `<div style="margin-bottom:10px">
+        <div style="color:var(--crit);font-size:10px;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Information gaps</div>`;
+      perc.cannot_describe.forEach(g => {
+        percHTML += `<div style="color:var(--muted);font-size:12px;padding:4px 10px;border-left:2px solid var(--crit);margin-bottom:4px;margin-left:2px">${g.gap}</div>`;
+      });
+      percHTML += '</div>';
+    }
+
+    if ((perc.might_hallucinate||[]).length > 0) {
+      percHTML += `<div>
+        <div style="color:var(--high);font-size:10px;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Hallucination risks</div>`;
+      perc.might_hallucinate.forEach(h => {
+        percHTML += `<div style="color:var(--muted);font-size:12px;padding:4px 10px;border-left:2px solid var(--high);margin-bottom:4px;margin-left:2px">${h.example}</div>`;
+      });
+      percHTML += '</div>';
+    }
+    percHTML += '</div>';
+  });
+
+  // Common gaps
+  const gaps = d.perception_report?.common_gaps || [];
+  if (gaps.length > 0) {
+    percHTML += `<div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:10px">Most common gaps across store</div>`;
+    gaps.forEach((g,i) => {
+      percHTML += `<div style="display:flex;justify-content:space-between;padding:6px 0;${i<gaps.length-1?'border-bottom:1px solid var(--border)':''};font-size:12px">
+        <span style="text-transform:capitalize">${g.aspect.replace(/_/g,' ')}</span>
+        <span style="color:var(--muted)">${g.affected_products} products</span>
+      </div>`;
+    });
+    percHTML += '</div>';
+  }
+  document.getElementById('tab-perception').innerHTML = percHTML;
+
+  // ── ACTIONS ────────
+  let actHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:4px">Prioritized action plan</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Fix in order — highest impact first. ${actions.length} total actions, ${actions.filter(a=>a.impact==='critical').length} critical.</div>`;
+
+  actions.slice(0,15).forEach(a => {
+    actHTML += `<div class="card" style="padding:14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span class="mono" style="color:var(--dim);font-size:11px;font-weight:600;min-width:22px">#${a.rank}</span>
+        ${badgeHTML(a.impact)}
+        <span style="color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:0.5px">${a.scope}</span>
+      </div>
+      <div style="color:var(--text);font-size:12px;line-height:1.5;margin-bottom:4px;padding-left:30px">${a.issue}</div>
+      ${a.fix ? `<div style="color:var(--accent);font-size:11px;padding-left:30px">→ ${a.fix}</div>` : ''}
+    </div>`;
+  });
+  if (actions.length > 15) actHTML += `<div style="text-align:center;color:var(--dim);font-size:12px;padding:12px">+ ${actions.length-15} more actions</div>`;
+  document.getElementById('tab-actions').innerHTML = actHTML;
+}
+
+// ── Simulate Fix Panel ────────
+function renderSimPanel() {
+  const productResults = REPORT?.completeness_report?.product_results || [];
+  const worst = productResults.reduce((w,p) => (!w || p.completeness_score < w.completeness_score) ? p : w, null);
+  if (!worst || worst.completeness_score > 60) return;
+
+  document.getElementById('sim-panel').innerHTML = `<div class="card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:6px">What-if simulator</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">See how much your score improves if you fix "${worst.product_title}"</div>
+    <button class="btn btn-primary" style="width:100%" id="btn-sim" onclick="runSimulation('${worst.product_id}')">
+      Simulate fixing "${worst.product_title}"
+    </button>
+    <div id="sim-result"></div>
+  </div>`;
+}
+
+async function runSimulation(productId) {
+  const btn = document.getElementById('btn-sim');
+  btn.textContent = 'Simulating...';
+  btn.disabled = true;
+  try {
+    const resp = await fetch(API + '/api/simulate-fix', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        product_id: productId,
+        fixes: {
+          title: "Recycled Wool Field Jacket",
+          description: "A warm, weather-resistant field jacket crafted from 70% recycled wool and 30% organic cotton. Features four front pockets with brass snap closures, adjustable waist drawcord, and cotton flannel lining. Mid-weight, relaxed fit ideal for autumn layering.",
+          product_type: "Jackets",
+          tags: ["jacket","wool","recycled","sustainable","outerwear","field-jacket"],
+          images: [{src:"jacket-front.jpg",alt:"Recycled wool field jacket, front view"},{src:"jacket-detail.jpg",alt:"Brass snap detail"}],
+          metafields: {material:"70% Recycled Wool, 30% Organic Cotton",care_instructions:"Dry clean recommended."}
+        }
+      })
+    });
+    const sim = await resp.json();
+    btn.classList.add('hidden');
+    document.getElementById('sim-result').innerHTML = `
+      <div style="margin-top:12px">
+        <div style="display:flex;gap:12px;margin-bottom:12px">
+          <div style="flex:1;padding:12px;background:var(--crit-bg);border-radius:8px;text-align:center">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Before</div>
+            <div class="mono" style="font-size:22px;font-weight:700;color:var(--crit)">${sim.before.overall_score}</div>
+          </div>
+          <div style="display:flex;align-items:center;color:var(--accent);font-size:18px">→</div>
+          <div style="flex:1;padding:12px;background:var(--low-bg);border-radius:8px;text-align:center">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">After fix</div>
+            <div class="mono" style="font-size:22px;font-weight:700;color:var(--success)">${sim.after.overall_score}</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--success);text-align:center">+${sim.improvement.score_change} points · ${sim.improvement.issues_resolved} issues resolved</div>
+        <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:4px">Product score: ${sim.before.product_score} → ${sim.after.product_score}</div>
+      </div>`;
+  } catch(e) {
+    btn.textContent = 'Simulation failed — try again';
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

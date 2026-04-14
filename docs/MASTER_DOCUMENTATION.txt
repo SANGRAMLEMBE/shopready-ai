@@ -1,0 +1,802 @@
+================================================================================
+                        SHOPREADY AI — MASTER DOCUMENTATION
+                     Kasparro Agentic Commerce Hackathon 2026
+                              Track 5: AI Representation Optimizer
+================================================================================
+
+Last Updated: April 13, 2026
+Team: [Your Name] + [Teammate TBD]
+Contact: [Your Email]
+GitHub: [Repo URL TBD]
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+1. PRODUCT DOCUMENT (Required — 25% of judging)
+2. TECHNICAL DOCUMENT (Required — 25% of judging)
+3. DECISION LOG (Strong signal — hardest to fake)
+4. BUILD LOG (Track progress day by day)
+5. SUBMISSION CHECKLIST
+
+================================================================================
+================================================================================
+                     SECTION 1: PRODUCT DOCUMENT
+================================================================================
+================================================================================
+
+What are you building, for whom, and why?
+
+------------------------------------------------------------------------
+1.1 THE PROBLEM & WHY IT MATTERS
+------------------------------------------------------------------------
+
+Shopping is shifting from "search and browse" to "ask and decide." AI agents
+(ChatGPT shopping, Google AI Mode, Shopify Agentic Plan) now recommend products
+directly to buyers inside conversations and search results. But there's a
+gap nobody is solving:
+
+Merchants have NO VISIBILITY into how AI agents perceive and represent their
+store.
+
+When an AI agent recommends a product, it pulls from the store's data:
+product descriptions, images, policies, reviews, structured metadata. If
+that data is incomplete, ambiguous, or contradictory, the AI will either:
+  - Skip the merchant entirely (lost revenue)
+  - Misrepresent the product (broken trust, returns, bad reviews)
+  - Hallucinate details (legal risk, customer confusion)
+
+The merchant doesn't know this is happening. There is no "Google Search
+Console" equivalent for AI commerce. Merchants are flying blind.
+
+WHY THIS MATTERS NOW:
+  - Shopify launched a free Agentic Plan connecting merchants to AI channels
+  - ChatGPT now completes purchases inside conversations
+  - Google AI Mode recommends products directly in search
+  - The merchants who optimize for AI representation first will dominate
+    this new channel — just like early SEO adopters dominated search
+
+------------------------------------------------------------------------
+1.2 TARGET USER
+------------------------------------------------------------------------
+
+PRIMARY USER: Shopify merchants (small to mid-size, 10-500 products)
+who are already selling online but have NOT optimized for AI commerce.
+
+User persona: "Priya"
+  - Runs a sustainable fashion brand on Shopify
+  - 45 products, 2-person team
+  - Good at Instagram marketing, not technical
+  - Heard about AI shopping but doesn't know how it affects her
+  - Has inconsistent product data — some products are well-described,
+    others are rushed
+
+Current experience:
+  - Has no idea how ChatGPT or Google AI would describe her products
+  - Some products have great descriptions, others have "A nice jacket"
+  - Shipping policy is missing, return policy is vague
+  - No structured metafields — everything is in free-text descriptions
+  - Result: AI agents either skip her products or misrepresent them
+
+SECONDARY USER: Shopify app developers building tools for merchants
+who want to integrate AI readiness checks into their platforms.
+
+------------------------------------------------------------------------
+1.3 WHAT WE BUILT & CORE USER JOURNEY
+------------------------------------------------------------------------
+
+ShopReady AI is a merchant-facing diagnostic tool that:
+  1. Connects to a Shopify store (or analyzes synthetic data)
+  2. Scans ALL store data: products, policies, FAQs, reviews, metadata
+  3. Runs three types of analysis:
+     a) Completeness Check — what data is missing?
+     b) Trust Signal Scoring — can buyers trust this store?
+     c) AI Perception Simulation — what would an AI agent actually say?
+  4. Generates an AI Readiness Score (0-100)
+  5. Produces a PRIORITIZED action plan ranked by impact
+  6. Shows "AI sees you as X" vs "you want to be seen as Y" comparison
+
+CORE USER JOURNEY:
+
+  Step 1: Merchant opens ShopReady AI dashboard
+          → Sees overall AI Readiness Score (e.g., 64/100 "Partially Ready")
+
+  Step 2: Explores score breakdown
+          → Completeness: 62/100
+          → Trust Signals: 58/100
+          → AI Perception: 71/100
+          → Structured Data: 67/100
+
+  Step 3: Views per-product analysis
+          → Sees which products are well-represented and which aren't
+          → "Jacket" scores 9/100 — worst performer
+          → "Merino Wool Crew Neck" scores 91/100 — best performer
+
+  Step 4: Reads AI Perception Comparison (THE KEY DIFFERENTIATOR)
+          → For each product, sees exactly what an AI agent would say
+          → And what it CAN'T say because data is missing
+          → Example: "Jacket" → AI would say: "A jacket priced at ₹159.
+            No further details available." That's it. That's all the AI has.
+
+  Step 5: Follows Prioritized Action Plan
+          → Actions ranked by impact, not just listed randomly
+          → #1: Add shipping policy (affects entire store)
+          → #2: Fix "Jacket" product (10 issues, critical gaps)
+          → Each action has a specific fix instruction
+
+  Step 6: Makes fixes, re-scans, sees score improve
+
+------------------------------------------------------------------------
+1.4 KEY PRODUCT DECISIONS & REASONING
+------------------------------------------------------------------------
+
+DECISION: Deterministic analysis FIRST, LLM perception SECOND
+  Why: Deterministic checks (missing fields, empty policies) are reliable,
+  fast, and reproducible. LLM-based perception adds subjective insight
+  but can fail. System degrades gracefully — if LLM is down, merchant
+  still gets 70% of the value from completeness + trust reports.
+  Tradeoff: Less "wow factor" from pure AI, but more reliable and
+  explainable. We can show WHY the score is what it is.
+
+DECISION: Weighted composite score instead of pass/fail checklist
+  Why: A checklist treats all issues equally. But missing a shipping
+  policy (affects every purchase decision) matters more than missing
+  alt text on one image. Weighted scoring reflects real-world impact.
+  Tradeoff: More complex to explain, but dramatically more useful.
+
+DECISION: AI Perception Simulation using rule-based heuristics
+  Why: We simulate what AI agents would say using deterministic rules
+  rather than calling a live LLM for each product. This makes output
+  reproducible (same input = same output), fast (no API latency),
+  and explainable (we can show exactly why the AI can/cannot say
+  something). An LLM layer can enhance this but isn't required.
+  Tradeoff: Less "authentic" than actual LLM output, but more reliable
+  and the merchant can trust the analysis is consistent.
+
+DECISION: Prioritized action plan ranked by impact × scope
+  Why: Merchants are busy. "Here are 25 issues" is overwhelming.
+  "Here are your top 3 actions that will have the biggest impact"
+  is actionable. We rank by: impact level (critical > high > medium)
+  × number of products affected × score improvement potential.
+  Tradeoff: Ranking algorithm adds complexity, but it's the difference
+  between a diagnostic tool and an actionable tool.
+
+DECISION: Synthetic data over real merchant store
+  Why: Hackathon allows synthetic data. Using synthetic data lets us
+  control the narrative — we deliberately include good, mediocre, and
+  terrible products to showcase the analyzer's full range. Also avoids
+  privacy concerns with real merchant data.
+  Tradeoff: Less "real" demo, but better showcase of capabilities.
+
+------------------------------------------------------------------------
+1.5 WHAT WE CHOSE NOT TO BUILD (SCOPE DECISIONS)
+------------------------------------------------------------------------
+
+NOT BUILT: Automated fix suggestions that modify store data
+  Why not: Merchants need to understand what's wrong before we auto-fix.
+  A tool that silently changes product descriptions undermines trust.
+  Future iteration: "Apply suggested fix" button for each action item.
+
+NOT BUILT: Real-time monitoring / webhook-based continuous scanning
+  Why not: Scope too large for hackathon. Current version is on-demand
+  scan. Real-time monitoring requires webhook infrastructure, queuing,
+  and background jobs — proper infrastructure work, not hackathon scope.
+
+NOT BUILT: Multi-store comparison / industry benchmarking
+  Why not: Requires a database of scanned stores for comparison.
+  Meaningful benchmarks need hundreds of stores. Future feature.
+
+NOT BUILT: Shopify app store listing / OAuth flow
+  Why not: App store review takes weeks. We demonstrate the core
+  value through direct API integration and dashboard.
+
+NOT BUILT: Image quality analysis (using vision models)
+  Why not: Would require a vision API integration, adds latency and
+  cost. We check if images EXIST and if alt text is present — that's
+  the 80/20. Image quality analysis is a strong v2 feature.
+
+------------------------------------------------------------------------
+1.6 TRADEOFFS WE ENCOUNTERED
+------------------------------------------------------------------------
+
+TRADEOFF 1: Depth vs. breadth of analysis
+  We chose depth on fewer dimensions over shallow coverage of many.
+  Our 5 scoring dimensions (completeness, trust, perception, structured
+  data, and prioritization) are deeply analyzed with specific sub-checks
+  rather than surface-level existence checks across 50 criteria.
+
+TRADEOFF 2: Accuracy vs. explainability
+  An LLM could give a more "accurate" perception of how AI would
+  represent a product, but it's a black box. Our rule-based approach
+  is less nuanced but fully explainable — we can point to exactly
+  which data caused which score.
+
+TRADEOFF 3: Polish vs. substance
+  We invested more in the analysis engine and documentation than in
+  UI animations. The dashboard is clean and functional, not flashy.
+  This is deliberate — the hackathon brief says "the best submissions
+  will not be the biggest — they will be the clearest, sharpest, and
+  most thoughtfully built."
+
+
+================================================================================
+================================================================================
+                     SECTION 2: TECHNICAL DOCUMENT
+================================================================================
+================================================================================
+
+How did you build it, and what happens when things go wrong?
+
+------------------------------------------------------------------------
+2.1 SYSTEM ARCHITECTURE
+------------------------------------------------------------------------
+
+The system has 4 layers:
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │                    DATA INGESTION LAYER                      │
+  │  Shopify Admin API (GraphQL) → Data Fetcher                 │
+  │  Pulls: Products, Policies, FAQs, Reviews, Metadata        │
+  └────────────────────────┬────────────────────────────────────┘
+                           │
+                           ▼
+  ┌─────────────────────────────────────────────────────────────┐
+  │                    ANALYSIS ENGINE (Python)                  │
+  │                                                             │
+  │  ┌──────────────┐ ┌──────────────┐ ┌──────────────────┐    │
+  │  │ Completeness │ │   Trust      │ │  AI Perception   │    │
+  │  │   Analyzer   │ │  Signal      │ │   Simulator      │    │
+  │  │              │ │  Scorer      │ │                   │    │
+  │  │ Missing      │ │ Policy       │ │ What AI agents   │    │
+  │  │ fields,      │ │ quality,     │ │ would say,       │    │
+  │  │ data gaps    │ │ reviews,     │ │ can't say,       │    │
+  │  │              │ │ social proof │ │ might hallucinate │    │
+  │  └──────┬───────┘ └──────┬───────┘ └────────┬──────────┘   │
+  │         │                │                   │              │
+  └─────────┼────────────────┼───────────────────┼──────────────┘
+            │                │                   │
+            ▼                ▼                   ▼
+  ┌─────────────────────────────────────────────────────────────┐
+  │              SCORING & PRIORITIZATION ENGINE                 │
+  │                                                             │
+  │  Weighted composite score (0-100):                          │
+  │    Completeness: 30% | Trust: 25% | Perception: 30%        │
+  │    Structured Data: 15%                                     │
+  │                                                             │
+  │  Prioritized Action Plan:                                   │
+  │    Ranked by impact_weight × products_affected × scope      │
+  └────────────────────────┬────────────────────────────────────┘
+                           │
+                           ▼
+  ┌─────────────────────────────────────────────────────────────┐
+  │                      OUTPUT LAYER                            │
+  │                                                             │
+  │  ┌────────────┐  ┌─────────────────┐  ┌────────────────┐   │
+  │  │ Dashboard  │  │ AI Perception   │  │ Export Report  │   │
+  │  │ (React)    │  │ Comparison View │  │ (JSON/PDF)     │   │
+  │  └────────────┘  └─────────────────┘  └────────────────┘   │
+  └─────────────────────────────────────────────────────────────┘
+
+------------------------------------------------------------------------
+2.2 COMPONENTS & DATA FLOW
+------------------------------------------------------------------------
+
+DATA FETCHER (backend/data/)
+  Input: Shopify store URL or synthetic JSON
+  Output: Normalized store data object
+  Format: {store: {name, policies, faq, trust_signals}, products: [...]}
+  
+  For hackathon: Uses synthetic_store.json with 6 products of varying
+  quality (deliberately — see Decision 003 in Decision Log).
+  
+  For production: Would use Shopify Admin API (GraphQL) to fetch:
+    - products(first: 250) { title, description, variants, images, ... }
+    - shop { policies { refundPolicy, shippingPolicy, ... } }
+
+COMPLETENESS ANALYZER (backend/analyzers/completeness.py)
+  Input: Normalized store data
+  Output: Per-product completeness score + issues list
+  
+  Checks per product (11 total):
+    - Title exists and is descriptive (not just "Jacket")
+    - Description exists and has 20+ words
+    - Images exist (at least 2 recommended)
+    - Image alt text present
+    - Product type/category set
+    - Variant SKUs present
+    - Tags (5+ recommended)
+    - SEO title
+    - SEO description
+    - Structured metafields (material, care)
+    - Inventory availability
+  
+  Store-level checks:
+    - Refund policy (critical)
+    - Shipping policy (critical)
+    - Privacy policy (medium)
+    - Terms of service (low)
+    - FAQ coverage (high)
+    - Review system enabled (high)
+
+TRUST SIGNAL SCORER (backend/analyzers/trust_signals.py)
+  Input: Store policies + trust signals + product reviews
+  Output: Trust score (0-100) with component breakdown
+  
+  Sub-analyzers:
+    - Policy quality analyzer: word count, specificity keywords,
+      ambiguity detection (flags phrases like "may vary", "subject
+      to change" that AI agents can't resolve)
+    - Review credibility scorer: volume, rating distribution realism
+      (4.0-4.7 is more credible than 5.0), per-product coverage
+    - Social proof analyzer: linked channels, SSL certificate
+
+AI PERCEPTION SIMULATOR (backend/analyzers/perception_simulator.py)
+  Input: Product data
+  Output: Simulated AI agent response + confidence score
+  
+  For each product, determines:
+    - can_describe: aspects the AI CAN confidently state (with source)
+    - cannot_describe: aspects it has NO data for
+    - might_hallucinate: aspects where data is ambiguous (WORSE than gaps)
+  
+  Checks 8 aspects: identity, material, pricing, availability, fit,
+  care, social proof, visual context
+  
+  Generates simulated response showing exactly what an AI agent would
+  say to a buyer asking about this product.
+
+SCORING ENGINE (backend/scoring_engine.py)
+  Input: All analyzer outputs
+  Output: Overall AI Readiness Score + prioritized action plan
+  
+  Scoring formula:
+    overall = completeness × 0.30 + trust × 0.25 +
+              perception × 0.30 + structured × 0.15
+  
+  Action plan ranking:
+    priority = impact_value × products_affected × scope_multiplier
+    Where: critical=4, high=3, medium=2, low=1
+    Store-wide issues get scope_multiplier of 10
+
+------------------------------------------------------------------------
+2.3 AI vs. DETERMINISTIC CODE BOUNDARY
+------------------------------------------------------------------------
+
+This is a deliberate architectural decision (see Decision 002).
+
+DETERMINISTIC CODE handles:
+  - Field existence checks (does description exist?)
+  - Length/count thresholds (description > 20 words?)
+  - Keyword matching (does policy mention "days"?)
+  - Score calculation (weighted formula)
+  - Action plan ranking (sorting algorithm)
+  - Data normalization and validation
+
+LLM/AI handles (currently rule-based simulation, upgradeable to LLM):
+  - Perception simulation: "What would an AI agent say about this?"
+  - Quality assessment: "Is this description GOOD, not just present?"
+  - Ambiguity detection: "Could this description be misinterpreted?"
+
+WHY THIS BOUNDARY:
+  - Deterministic code is testable, reproducible, and fast
+  - LLM output varies between calls — unacceptable for scoring
+  - If LLM API fails, 70% of the system still works perfectly
+  - Merchants can understand and trust deterministic rules
+  - The LLM layer adds nuance ON TOP of a solid foundation
+
+UPGRADE PATH:
+  - Current: Rule-based perception simulation
+  - Next: Send product data to LLM with prompt "You are a shopping
+    agent. Based on this data, describe this product to a buyer."
+    Compare LLM output against merchant's ideal description.
+  - Future: Use multiple LLMs (GPT, Claude, Gemini) to test
+    representation across different AI shopping platforms.
+
+------------------------------------------------------------------------
+2.4 FAILURE HANDLING
+------------------------------------------------------------------------
+
+SCENARIO: Shopify API is down
+  Current (synthetic data): Not applicable — data is local JSON
+  Production handling:
+    - Retry with exponential backoff (3 attempts, 1s/2s/4s delay)
+    - If all retries fail: show cached last-scan results with
+      timestamp warning "Data from [date]. Live scan unavailable."
+    - Never show stale data without warning
+
+SCENARIO: Product data is malformed / unexpected format
+  Handling: Each analyzer wraps individual product analysis in
+  try/except. A single malformed product doesn't crash the scan.
+  The product gets a score of 0 with issue: "Could not analyze —
+  data format error" and the report continues with remaining products.
+  
+  Example: product["variants"] is a string instead of a list
+  → caught, logged, product flagged, others still analyzed.
+
+SCENARIO: Store has 0 products
+  Handling: Return early with score 0, readiness level "Not Ready",
+  single action item: "Add products to your store before scanning."
+
+SCENARIO: Store has 1000+ products
+  Current: Process all (acceptable for hackathon demo with <10 products)
+  Production: Paginate Shopify API calls (250 products per page),
+  process in batches, show progress indicator. Consider sampling
+  for very large stores (analyze top 50 by revenue + random 50).
+
+SCENARIO: Scoring formula produces unexpected results
+  Guard: All scores clamped to 0-100 range with max(0, min(100, score))
+  Guard: Division by zero checks (if total_checks == 0, score = 0)
+  Guard: None/null handling for optional fields (average_rating can be null)
+
+------------------------------------------------------------------------
+2.5 KNOWN LIMITATIONS
+------------------------------------------------------------------------
+
+1. Image quality analysis not implemented — we check existence and alt
+   text but not whether the image itself is good (blurry, wrong size, etc.)
+
+2. Perception simulator uses rule-based heuristics, not actual LLM calls.
+   This means it simulates perception patterns rather than actual AI agent
+   behavior. Good enough for identifying gaps, not for exact representation.
+
+3. No multi-language support — analysis assumes English text. A store with
+   Hindi or Tamil descriptions would get false negatives on keyword checks.
+
+4. No competitor benchmarking — scores are absolute (0-100) not relative
+   to industry averages. "67/100" doesn't tell you if that's good or bad
+   for a fashion store specifically.
+
+5. Variant-level analysis is basic — checks SKU and stock but doesn't
+   evaluate whether variant naming is clear (e.g., "Heather Gray / M"
+   is better than "Variant 1").
+
+6. No historical tracking — each scan is independent. Can't show
+   "your score improved from 45 to 67 over the past month."
+
+------------------------------------------------------------------------
+2.6 WHAT WE WOULD IMPROVE WITH MORE TIME
+------------------------------------------------------------------------
+
+1. Live LLM perception testing — actually send product data to GPT/Claude
+   and compare what they say vs. merchant intent
+
+2. Shopify app with OAuth — one-click install from Shopify app store
+
+3. Automated fix suggestions — "Apply fix" button that updates product
+   data via Shopify Admin API
+
+4. Historical score tracking with trend visualization
+
+5. Multi-language analysis using language detection + translated checks
+
+6. Image quality scoring using vision models
+
+7. Competitor comparison dashboard ("your AI readiness vs. similar stores")
+
+8. Webhook-based continuous monitoring with Slack/email alerts
+
+
+================================================================================
+================================================================================
+                     SECTION 3: DECISION LOG
+================================================================================
+================================================================================
+
+(This is a running log of every significant decision. The hackathon
+doc says this is "the single strongest signal that a team thinks
+before it codes. It is also the hardest thing to fake.")
+
+------------------------------------------------------------------------
+Decision 001: Track Selection
+Date: April 13, 2026
+------------------------------------------------------------------------
+Decision: Chose Track 5 (AI Representation Optimizer) over Tracks 1-4
+
+Reasoning: Track 5 is explicitly called out as "closest to the problems
+Kasparro works on every day" and gives "the most direct signal into
+Kasparro's internship evaluation." While Tracks 1-3 are consumer-facing
+(shopping agent, checkout recovery, checkout copilot), Track 5 solves
+the SUPPLY SIDE problem that enables all other tracks. If AI agents
+can't understand a store's products, no shopping agent polish matters.
+
+Tradeoff: More product-intensive, fewer flashy demos. Betting on
+depth of thinking over surface polish.
+
+------------------------------------------------------------------------
+Decision 002: Deterministic + LLM Architecture Split
+Date: April 13, 2026
+------------------------------------------------------------------------
+Decision: Split analysis into deterministic checks and LLM-based
+perception simulation with clear boundary between them.
+
+Reasoning: Deterministic code handles objective measurement (does
+description exist? is it >20 words?). LLM handles subjective quality
+("would an AI agent understand this well enough to recommend it?").
+This boundary matters because:
+  - Deterministic checks are reliable, fast, reproducible
+  - LLM checks add insight but can fail
+  - System degrades gracefully: LLM down = 70% still works
+  - Explainability: we can show WHY each score is what it is
+
+Alternative considered: Pure LLM for everything.
+Rejected: Slow, expensive, non-reproducible, unexplainable.
+
+------------------------------------------------------------------------
+Decision 003: Synthetic Data Strategy
+Date: April 13, 2026
+------------------------------------------------------------------------
+Decision: Build synthetic store data with deliberately varied quality.
+
+Reasoning: Hackathon allows synthetic data. A store with uniform
+quality wouldn't showcase the analyzer's differentiation ability.
+We created 6 products on a quality spectrum:
+  - Excellent: Merino Wool Crew Neck (full data, great descriptions)
+  - Good: Recycled Denim Jeans, Leather Belt (mostly complete)
+  - Mediocre: Linen Shirt, Cotton T-Shirt (gaps in SEO, metafields)
+  - Terrible: "Jacket" (no description, no images, no tags, generic title)
+
+This lets us demonstrate the full scoring range (9% to 91%).
+
+------------------------------------------------------------------------
+Decision 004: Tech Stack Selection
+Date: April 13, 2026
+------------------------------------------------------------------------
+Decision: Python (FastAPI) backend + React frontend dashboard.
+
+Reasoning:
+  - Python: Strongest team skill. Best ecosystem for data analysis.
+  - FastAPI: Async endpoints, auto-generated API docs, type hints.
+    Considered Flask — rejected because FastAPI's async matters for
+    parallel Shopify API calls and potential LLM API calls.
+  - React: Standard for interactive dashboards. Judges likely expect it.
+    Dashboard IS the product experience (20% of judging weight).
+
+Tradeoff: Heavier setup than a simple HTML page, but justified
+by the UX requirements of an interactive diagnostic tool.
+
+------------------------------------------------------------------------
+Decision 005: Scoring Formula Design
+Date: April 13, 2026
+------------------------------------------------------------------------
+Decision: Weighted composite score (0-100) with 4 dimensions:
+  Completeness: 30% | Trust: 25% | Perception: 30% | Structured: 15%
+
+Reasoning:
+  - Perception weighted highest (30%) because it directly measures
+    the outcome we care about: can AI agents represent this store?
+  - Completeness tied at 30% because it's the foundation — you can't
+    have good perception without data
+  - Trust at 25% because it's what converts recommendation to purchase
+  - Structured data at 15% because it's important but secondary
+    (description in free text still works, just less reliably)
+
+Alternative: Pass/fail checklist. Rejected — doesn't prioritize.
+A merchant seeing "20 items failed" has no idea what to fix first.
+Weighted scoring + prioritized actions = actionable output.
+
+------------------------------------------------------------------------
+Decision 006: Action Plan Prioritization Formula
+Date: April 13, 2026
+------------------------------------------------------------------------
+Decision: Rank actions by: impact_value × products_affected × scope
+
+Reasoning: Not all fixes are equal:
+  - Missing shipping policy affects EVERY product → highest priority
+  - Missing description on one product → lower scope
+  - Critical impact (AI literally can't function) > Medium (loses nuance)
+
+Formula: priority_score = impact_weight × affected_count × scope_mult
+  impact_weight: critical=4, high=3, medium=2, low=1
+  affected_count: number of products with this issue
+  scope_mult: store-wide issues get 10x, product-specific get 3x
+
+This means "no shipping policy" (critical × all products × store-wide)
+always outranks "product X missing alt text" (medium × 1 product × product).
+
+------------------------------------------------------------------------
+Decision 007: Flask over FastAPI
+Date: April 14, 2026
+------------------------------------------------------------------------
+Decision: Switched from FastAPI to Flask for the API server.
+
+Reasoning: FastAPI was unavailable in the deployment environment (no
+pip network access to install). Flask was pre-installed. Rather than
+fighting the environment, we adapted. Flask gives us everything we
+need: route handling, JSON responses, test client.
+
+What we lost: Auto-generated API docs (Swagger), async endpoints,
+Pydantic validation. What we gained: Zero dependency friction, faster
+development, simpler codebase.
+
+This is a pragmatic decision, not a technical preference. In production,
+FastAPI would be the stronger choice for async Shopify API calls. For
+a hackathon demo with synthetic data, Flask is equally capable.
+
+------------------------------------------------------------------------
+Decision 008: Manual CORS over flask-cors
+Date: April 14, 2026
+------------------------------------------------------------------------
+Decision: Implemented CORS headers manually via @after_request decorator
+instead of using the flask-cors package.
+
+Reasoning: flask-cors was unavailable (no network). CORS is just 3
+HTTP headers. Writing them manually is 8 lines of code vs. importing
+an entire package. This is a case where understanding the underlying
+mechanism (CORS headers) is better than depending on a library.
+
+------------------------------------------------------------------------
+Decision 009: Simulate-Fix as Core Feature
+Date: April 14, 2026
+------------------------------------------------------------------------
+Decision: Built a "what-if" simulator that shows merchants how their
+score would change if they fixed a specific product.
+
+Reasoning: A diagnostic tool that shows problems without showing
+solutions feels incomplete. The simulate-fix feature bridges that gap:
+"Your 'Jacket' product scores 9/100. If you add a description, images,
+and tags, it would score 55/100 and your overall store score jumps from
+64 to 68."
+
+This is NOT automated fixing — the merchant still decides what to write.
+But it proves the value proposition: fixing problems has measurable impact.
+
+Implementation: Deep-copy store data, apply proposed fixes, re-run full
+analysis, diff the before/after scores. Simple but powerful.
+
+
+================================================================================
+================================================================================
+                     SECTION 4: BUILD LOG
+================================================================================
+================================================================================
+
+------------------------------------------------------------------------
+DAY 1 — April 13, 2026
+------------------------------------------------------------------------
+TIME SPENT: ~3 hours
+
+COMPLETED:
+  [x] Track selection and strategy planning
+  [x] Project architecture design
+  [x] Directory structure setup
+  [x] Synthetic store data (6 products, varied quality)
+  [x] Completeness Analyzer (11 product checks + 6 store checks)
+  [x] Trust Signal Scorer (policy quality, reviews, social proof)
+  [x] AI Perception Simulator (8-aspect perception model)
+  [x] Main Scoring Engine (weighted composite + action plan)
+  [x] Tested full pipeline — score: 64.3/100 for synthetic store
+  [x] React dashboard (4 tabs: overview, products, perception, actions)
+  [x] Decision Log (6 decisions documented)
+  [x] Started Product Document and Technical Document
+
+KEY LEARNINGS:
+  - The "Jacket" product (deliberately bad) scores 9.1/100 — validates
+    that the analyzer correctly identifies terrible products
+  - The "Merino Wool" (deliberately good) scores 90.9/100 — validates
+    that good products are rewarded
+  - Missing shipping policy correctly surfaces as #1 priority
+  - The perception simulator clearly shows "AI would say X but can't
+    say Y" — this is the most compelling output
+
+NEXT SESSION TODO:
+  [ ] FastAPI backend to serve analysis as REST API
+  [ ] Shopify API connector code (even with synthetic data)
+  [ ] Connect React dashboard to live API (not hardcoded data)
+  [ ] PDF export of report
+  [ ] Before/after simulation ("if you fix X, your score becomes Y")
+  [ ] Polish dashboard UI
+  [ ] Git init with meaningful commit history
+  [ ] Final document review and polish
+
+------------------------------------------------------------------------
+DAY 2 — April 14, 2026
+------------------------------------------------------------------------
+TIME SPENT: ~3 hours
+
+COMPLETED:
+  [x] Flask REST API server (app.py) with 6 endpoints
+      - GET  /api/health — health check + connection status
+      - POST /api/analyze — full analysis (live or synthetic)
+      - GET  /api/analyze/synthetic — demo analysis
+      - GET  /api/products — list all products
+      - GET  /api/product/<id> — detailed single product analysis
+      - POST /api/simulate-fix — "what if" fix simulator
+  [x] Shopify API Connector (shopify_connector.py)
+      - GraphQL queries for products, shop info, policies
+      - Data normalization from Shopify format to internal format
+      - Live mode + synthetic fallback with graceful degradation
+      - Retry logic: 3 attempts, exponential backoff, rate limit handling
+  [x] CORS handling (manual, no flask-cors dependency)
+  [x] Error handling decorator on all endpoints
+      - Structured JSON errors with appropriate HTTP codes
+      - 400, 401, 404, 500, 502 all covered
+  [x] Simulate-fix endpoint — before/after score comparison
+      - Fixing "Jacket" shows: 64.3 → 68.3 overall, 9.1 → 54.5 product
+  [x] React dashboard rebuilt with LIVE API integration
+      - Landing screen with store URL input + demo button
+      - Loading states with animated spinner + progress messages
+      - Error states with retry button
+      - "New scan" button to reset
+      - Live/demo badge in header
+      - What-if simulator panel on overview tab
+      - Perception tab shows can_describe + cannot_describe + hallucination risks
+      - Common gaps summary across all products
+  [x] Unit tests — 34 tests, all passing
+      - Completeness analyzer tests (8)
+      - Trust signal tests (4)
+      - Perception simulator tests (6)
+      - Scoring engine tests (7)
+      - Edge case tests (3)
+      - API endpoint tests (6)
+  [x] Project setup files
+      - requirements.txt
+      - .env.example
+      - .gitignore
+      - README.md (comprehensive, with architecture, API docs, setup)
+  [x] Separate Product Document (docs/PRODUCT_DOC.md)
+  [x] Separate Technical Document (docs/TECHNICAL_DOC.md)
+  [x] Decision Log updated with Decision 007 (Flask over FastAPI)
+
+KEY RESULTS:
+  - All 6 API endpoints tested and working
+  - Dashboard connects to live API, not hardcoded data
+  - Simulate-fix proves the system can show impact of changes
+  - 34/34 unit tests passing
+  - Error handling covers all failure modes
+
+NEXT SESSION TODO:
+  [ ] Git init with meaningful commit history
+  [ ] Final polish pass on all documentation
+  [ ] Test full end-to-end flow one more time
+  [ ] Create demo walkthrough notes / screenshots
+  [ ] Consider: add more synthetic products for richer demo
+  [ ] Consider: add PDF export of report
+  [ ] Prepare submission email
+
+------------------------------------------------------------------------
+DAY 3 — [DATE TBD]
+------------------------------------------------------------------------
+[To be filled as we build]
+
+
+================================================================================
+================================================================================
+                     SECTION 5: SUBMISSION CHECKLIST
+================================================================================
+================================================================================
+
+MANDATORY (submission rejected without these):
+  [ ] Product Document — complete and thoughtful (not boilerplate)
+  [ ] Technical Document — architecture, decisions, failure handling
+  [ ] Code on GitHub — working, documented, clean
+  [ ] Email to grandmaster@kasparro.com between April 20-30
+
+STRONG SIGNALS (not mandatory but "strong submissions always include"):
+  [ ] Decision Log — running list of "considered X, chose Y, because Z"
+  [ ] Git History — atomic commits with meaningful messages
+      (NOT a single "final submission" commit)
+
+JUDGING WEIGHTS:
+  [ ] Product Thinking & Documentation: 25%
+      → Quality of product doc, decision log, genuine thinking
+  [ ] Technical Execution & Architecture: 25%
+      → Technical doc, architecture clarity, failure handling,
+        AI/deterministic boundary, code quality, git history
+  [ ] Product Experience: 20%
+      → Flow quality, UX clarity, how naturally AI is integrated
+  [ ] Business Relevance: 15%
+      → Would a real merchant care? Practical usefulness.
+  [ ] Originality & Insight: 15%
+      → Beyond the obvious, strength of reasoning, real thought
+
+WHAT THEY'RE NOT LOOKING FOR (avoid these):
+  [ ] Generic chatbot wrapper
+  [ ] Shallow LLM wrapper with no product logic
+  [ ] Flashy demo without practical value
+  [ ] Great code but no documentation
+  [ ] Big but unfocused — best is clear, sharp, thoughtful
+
+
+================================================================================
+                              END OF DOCUMENT
+        (This file grows with each build session — never start from scratch)
+================================================================================
